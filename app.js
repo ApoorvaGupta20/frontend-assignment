@@ -11,7 +11,7 @@ const GROUPS = [
   { key: "blocked", title: "Blocked", test: (i) => i.status === "blocked" },
   { key: "today", title: "Due today", test: (i, t) => i.status !== "done" && i.due === t },
   { key: "review", title: "Waiting on client", test: (i) => i.status === "client_review" },
-  { key: "next", title: "Coming up", test: (i) => i.status !== "done" },
+ { key: "next", title: "Coming up", test: (i) => i.status !== "done", closed: true },
   { key: "done", title: "Done", test: () => true, closed: true },
 ];
 
