@@ -72,3 +72,5 @@ h1 { margin: 8px 0 4px; font: 400 44px/1.1 var(--serif); letter-spacing: -0.01em
   .work td.job { width: 100%; }
   .closed tr:not(.group) { display: none !important; }
 }
+.filters { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.filters select, .filters input { font: inherit; padding: 6px 8px; margin-left: 4px; color: var(--ink); background: var(--page); border: 1px solid var(--rule); border-radius: 6px; }

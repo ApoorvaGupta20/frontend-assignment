@@ -57,14 +57,38 @@ async function main() {
     <div class="card"><span>Who needs a hand?</span><div class="who">${who || "Nobody"}</div><small>late jobs per person</small></div>`;
 
   const head = "<thead><tr><th>Job</th><th>Client</th><th>Status</th><th>Owner</th><th>Due</th></tr></thead>";
-  $("groups").innerHTML = `<table class="work">${head}${GROUPS.map((g) => {
-    const list = buckets[g.key];
-    const status = { blocked: "blocked", review: "client_review" }[g.key];
-    const elsewhere = status ? count(status) - list.length : 0;
-    return `<tbody class="${g.key}${g.closed ? " closed" : ""}">
-      <tr class="group"><th colspan="5"><button type="button" aria-expanded="${!g.closed}">${g.title} (${list.length})${elsewhere ? ` · +${elsewhere} listed above` : ""}</button></th></tr>
-      ${list.map((i) => row(i, today, names)).join("")}</tbody>`;
-  }).join("")}</table>`;
+    const option = (value, label) => `<option value="${esc(value)}">${esc(label)}</option>`;
+  $("person").innerHTML = option("", "Everyone") + ref.people.map((p) => option(p.initials, p.name)).join("");
+  $("client").innerHTML = option("", "All clients") + [...new Set(items.map((i) => i.client))].sort().map((c) => option(c, c)).join("");
+
+  function render() {
+    const person = $("person").value;
+    const client = $("client").value;
+    const text = $("search").value.trim().toLowerCase();
+    const shown = new Set(sorted.filter((i) =>
+      (!person || i.owners.includes(person)) &&
+      (!client || i.client === client) &&
+      (!text || `${i.title} ${i.brand} ${i.id}`.toLowerCase().includes(text))
+    ));
+
+    if (!shown.size) {
+      $("groups").innerHTML = "<p>No jobs match. Try clearing a filter.</p>";
+      return;
+    }
+
+    $("groups").innerHTML = `<table class="work">${head}${GROUPS.map((g) => {
+      const list = buckets[g.key].filter((i) => shown.has(i));
+      if (!list.length) return "";
+      const status = { blocked: "blocked", review: "client_review" }[g.key];
+      const elsewhere = status ? [...shown].filter((i) => i.status === status).length - list.length : 0;
+      return `<tbody class="${g.key}${g.closed ? " closed" : ""}">
+        <tr class="group"><th colspan="5"><button type="button" aria-expanded="${!g.closed}">${g.title} (${list.length})${elsewhere ? ` · +${elsewhere} listed above` : ""}</button></th></tr>
+        ${list.map((i) => row(i, today, names)).join("")}</tbody>`;
+    }).join("")}</table>`;
+  }
+
+  ["person", "client", "search"].forEach((id) => $(id).addEventListener("input", render));
+  render();
 
   $("groups").onclick = (e) => {
     const button = e.target.closest("button");
