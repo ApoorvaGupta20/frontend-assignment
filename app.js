@@ -33,7 +33,11 @@ async function main() {
   const [work, ref] = await Promise.all(
     ["data/work-items.json", "data/people-and-clients.json"].map((u) => fetch(u).then((r) => r.json()))
   );
-  const { today, items } = work;
+  const { today } = work;
+const mode = new URLSearchParams(location.search).get("state");
+let items = work.items;
+if (mode === "empty") items = [];
+if (mode === "5x") items = [1, 2, 3, 4, 5].flatMap((n) => work.items.map((i) => ({ ...i, id: `${i.id}-${n}` })));
   const names = Object.fromEntries(ref.people.map((p) => [p.initials, p.name]));
  const sorted = [...items].sort((a, b) => RANK[a.priority] - RANK[b.priority] || a.due.localeCompare(b.due));
 
@@ -72,7 +76,9 @@ async function main() {
     ));
 
     if (!shown.size) {
-      $("groups").innerHTML = "<p>No jobs match. Try clearing a filter.</p>";
+      $("groups").innerHTML = items.length
+  ? "<p>No jobs match. Try clearing a filter.</p>"
+  : "<p>No work yet. New jobs will show up here.</p>";
       return;
     }
 
