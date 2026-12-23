@@ -1,4 +1,4 @@
-const STATUS = { todo: "To do", in_progress: "In progress", client_review: "Client review", blocked: "Blocked", done: "Done" };
+const STATUS = { todo: "To do", in_progress: "In progress", client_review: "With client", blocked: "Blocked", done: "Done" };
 const RANK = { urgent: 0, high: 1, normal: 2, low: 3 };
 const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -8,8 +8,8 @@ const daysBetween = (a, b) => Math.round((new Date(b) - new Date(a)) / 86400000)
 // Each job goes in the first group it matches, so nothing is listed twice.
 const GROUPS = [
   { key: "late", title: "Late", test: (i, t) => i.status !== "done" && i.due < t },
-  { key: "today", title: "Due today", test: (i, t) => i.status !== "done" && i.due === t },
   { key: "blocked", title: "Blocked", test: (i) => i.status === "blocked" },
+  { key: "today", title: "Due today", test: (i, t) => i.status !== "done" && i.due === t },
   { key: "review", title: "Waiting on client", test: (i) => i.status === "client_review" },
   { key: "next", title: "Coming up", test: (i) => i.status !== "done" },
   { key: "done", title: "Done", test: () => true, closed: true },
@@ -18,14 +18,15 @@ const GROUPS = [
 function row(i, today, names) {
   const late = i.status !== "done" && i.due < today;
   const owners = i.owners.map((o) => `<abbr title="${esc(names[o] || o)}">${esc(o)}</abbr>`).join(" ");
-  return `<li class="job ${late ? "is-late" : ""}">
-    <div class="job-main"><span class="job-title">${esc(i.title)}</span>
-      <span class="job-meta">${esc(i.client)} · ${esc(i.brand)} · ${esc(i.type)} · ${esc(i.id)}</span></div>
-    <span class="tag ${i.status}">${STATUS[i.status]}</span>
-    <span class="prio ${i.priority}">${esc(i.priority)}</span>
-    <span class="owners">${owners}</span>
-    <span class="due">${late ? `${daysBetween(i.due, today)}d late · ` : ""}${fmt(i.due)}</span>
-  </li>`;
+  const prio = i.priority === "urgent" || i.priority === "high" ? `<b class="prio ${i.priority}">${i.priority}</b> · ` : `${i.priority} · `;
+  const due = late ? `${daysBetween(i.due, today)}d late` : i.due === today && i.status !== "done" ? "Today" : fmt(i.due);
+  return `<tr class="${late ? "is-late" : ""}">
+    <td class="job">${esc(i.title)}<small>${prio}${esc(i.brand)} · ${esc(i.type)} · ${esc(i.id)}</small></td>
+    <td>${esc(i.client)}</td>
+    <td class="${i.status}">${STATUS[i.status]}</td>
+    <td>${owners}</td>
+    <td class="due" title="${fmt(i.due)}">${due}</td>
+  </tr>`;
 }
 
 async function main() {
@@ -34,7 +35,7 @@ async function main() {
   );
   const { today, items } = work;
   const names = Object.fromEntries(ref.people.map((p) => [p.initials, p.name]));
-  const sorted = [...items].sort((a, b) => a.due.localeCompare(b.due) || RANK[a.priority] - RANK[b.priority]);
+ const sorted = [...items].sort((a, b) => RANK[a.priority] - RANK[b.priority] || a.due.localeCompare(b.due));
 
   const buckets = Object.fromEntries(GROUPS.map((g) => [g.key, []]));
   sorted.forEach((i) => buckets[GROUPS.find((g) => g.test(i, today)).key].push(i));
@@ -49,19 +50,28 @@ async function main() {
 
   $("subtitle").textContent = `${fmt(today)} · ${open.length} open jobs · ${new Set(items.map((i) => i.client)).size} clients`;
   $("client-links").innerHTML = ref.clients.map((c) => `<a class="nav-link" href="#">${esc(c.name || c)}</a>`).join("");
+  const withClient = count("client_review");
   $("summary").innerHTML = `
-    <a class="card alert" href="#late"><span>Late or due today</span><strong>${late.length} + ${buckets.today.length}</strong><small>${late.length} late, ${buckets.today.length} today</small></a>
-    <a class="card" href="#blocked"><span>Stuck</span><strong>${count("blocked")} + ${count("client_review")}</strong><small>${count("blocked")} blocked, ${count("client_review")} with client</small></a>
-    <div class="card"><span>Who has late work</span><div class="who">${who || "Nobody"}</div></div>`;
+    <div class="card alert"><span>What’s already on fire?</span><strong>${late.length} late</strong><small>${buckets.today.length} more due today (not counting blocked)</small></div>
+    <div class="card"><span>Whose move is it?</span><strong>${open.length - withClient} ours · ${withClient} client</strong><small>${count("blocked")} of ours are blocked</small></div>
+    <div class="card"><span>Who needs a hand?</span><div class="who">${who || "Nobody"}</div><small>late jobs per person</small></div>`;
 
-  $("groups").innerHTML = GROUPS.map((g) => {
+  const head = "<thead><tr><th>Job</th><th>Client</th><th>Status</th><th>Owner</th><th>Due</th></tr></thead>";
+  $("groups").innerHTML = `<table class="work">${head}${GROUPS.map((g) => {
     const list = buckets[g.key];
     const status = { blocked: "blocked", review: "client_review" }[g.key];
     const elsewhere = status ? count(status) - list.length : 0;
-    return `<details id="${g.key}" class="group" ${g.closed ? "" : "open"}>
-      <summary>${g.title} <span>${list.length}${elsewhere ? ` (+${elsewhere} listed above)` : ""}</span></summary>
-      <ul>${list.map((i) => row(i, today, names)).join("")}</ul></details>`;
-  }).join("");
+    return `<tbody class="${g.key}${g.closed ? " closed" : ""}">
+      <tr class="group"><th colspan="5"><button type="button" aria-expanded="${!g.closed}">${g.title} (${list.length})${elsewhere ? ` · +${elsewhere} listed above` : ""}</button></th></tr>
+      ${list.map((i) => row(i, today, names)).join("")}</tbody>`;
+  }).join("")}</table>`;
+
+  $("groups").onclick = (e) => {
+    const button = e.target.closest("button");
+    if (!button) return;
+    const closed = button.closest("tbody").classList.toggle("closed");
+    button.setAttribute("aria-expanded", !closed);
+  };
 }
 
 main();
