@@ -99,3 +99,12 @@ async function main() {
 }
 
 main();
+const root = document.documentElement;
+let saved = null;
+try { saved = localStorage.getItem("theme"); } catch {}
+root.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+
+$("theme").addEventListener("click", () => {
+  root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+  try { localStorage.setItem("theme", root.dataset.theme); } catch {}
+});
