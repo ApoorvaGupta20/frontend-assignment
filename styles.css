@@ -94,3 +94,4 @@ h1 { margin: 8px 0 4px; font: 400 44px/1.1 var(--serif); }
 .group button::before { content: "▾ "; }
 .group button[aria-expanded="false"]::before { content: "▸ "; }
 .due { font-weight: 500; white-space: nowrap; }
+@media (max-width: 800px) { .work tr.group { display: block; } }

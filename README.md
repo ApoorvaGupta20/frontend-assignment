@@ -33,6 +33,11 @@ Hidden
 Removed
 - The long flat list. No job details were removed.
 
+Why
+- A producer needs the answers first, so the cards are on top
+- Extra details sit under the job name, so the columns are easy to scan
+- Finished and future work is closed, so it does not distract from urgent work
+
 ## Test the states
 
 - Normal: open the live link
