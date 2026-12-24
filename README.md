@@ -1,58 +1,58 @@
-# Frontend assignment: "What do I do first?"
+# All work screen redesign
 
-This repo is a working copy of one screen from a production studio's work tracker: **All work**, a list of 50 jobs across 5 clients. Every item has the same visual weight, so the late and blocked work hides among the rest.
+Live link: https://apoorvagupta20.github.io/frontend-assignment/
 
-![The starting screen](docs/starting-screen.png)
+I designed this for a producer who opens the screen at 10 am.
 
-All names, clients and brands in this repo are made up.
+## My 3 questions
 
-## Your task
+1. What's already on fire?
+2. Whose move is it, ours or the client's?
+3. Who needs a hand?
 
-**1. Decide what matters (in your notes).** Write down the 3 questions a person opening this screen at 10 am most wants answered.
+## What I changed
 
-**2. Redesign the screen so each of those questions can be answered in under 5 seconds.** You may remove, group, hide behind a click, or reorder anything. You may not drop information the person needs.
+Added
+- 3 cards at the top, one for each question
+- filters for person, client and search
+- a light and dark theme button
 
-**3. Build it here.** Change this page in place: HTML/CSS/JS, or move it to React or any framework you like. It must:
+Grouped
+- Late, Blocked, Due today, Waiting on client, Coming up, Done
+- Late is first because the deadline is already missed
+- Each job shows only once
 
-- work on a laptop screen and a phone screen, in light and dark themes
-- read the real data from `data/` (filters must work on the data, not on a hard-coded mockup)
-- show three states: normal, empty (no data), and overloaded (5x the normal data)
+Moved
+- Brand, type, priority and job ID now sit under the job name
+- Jobs in each group are ordered by priority, then due date
 
-**Time:** about 5 hours in total. Take up to 5 days.
+Hidden
+- Coming up and Done are closed at first
+- You can open them with one click
 
-**AI tools are allowed.** Add a short note on how you used them.
+Removed
+- The long flat list. No job details were removed.
+
+## Test the states
+
+- Normal: open the live link
+- No data: add `?state=empty` to the link
+- 5x data: add `?state=5x` to the link
 
 ## Run it
 
-No install needed. From this folder:
+`npx serve .` and open the link it shows.
 
-```bash
-python3 -m http.server 8000
-# or: npx serve .
-```
+## How I used AI
 
-Then open http://localhost:8000. (Opening `index.html` directly won't load the data, because browsers block `fetch` from `file://`.)
+My part
+- I picked the questions and decided the group order
+- I asked for jobs to be sorted by urgency
+- I chose the table layout
+- I pushed for a clearer, easier to scan page
+- I decided where the theme button should go
+- I tested each step and reported what broke
 
-## The data
-
-- `data/work-items.json`: `today` (treat this as the current date) and the 50 `items`. Each has `id`, `title`, `client`, `brand`, `type`, `status` (`todo`, `in_progress`, `client_review`, `blocked`, `done`), `priority` (`low`, `normal`, `high`, `urgent`), `owners` (initials) and `due` (YYYY-MM-DD).
-- `data/people-and-clients.json`: who the initials belong to, and each client's brands.
-
-You may add fields if your design needs them; say which and why.
-
-## How to submit
-
-1. Click **Use this template** (or fork) to make your own copy, and work there. Please don't open pull requests against this repo.
-2. Commit as you go: we read your commit history to see how the design changed.
-3. Deploy it (Vercel, Netlify or GitHub Pages) and send us:
-   - the link to your repo
-   - the live link
-   - a short note (max 1 page): your 3 questions, and what you removed, grouped and moved, and why.
-
-## What we look at
-
-- **Clarity and hierarchy:** the 3 questions are answerable at a glance; late work is obvious without reading.
-- **What you cut or grouped, and why:** clear reasons tied to what the person needs.
-- **Built page quality:** the live link works on phone and laptop, with real data and both themes.
-- **States and real data:** empty and overloaded states handled well.
-- **Consistency:** the same spacing, type sizes and colours throughout.
+AI's part
+- I used Claude to write most of the code
+- It also suggested options for questions, grouping and design, and I chose from them
