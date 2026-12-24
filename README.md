@@ -55,4 +55,4 @@ My part
 
 AI's part
 - I used Claude to write most of the code
-- It also suggested options for questions, grouping and design, and I chose from them
+- It also suggested options for grouping and design, and I chose from them
