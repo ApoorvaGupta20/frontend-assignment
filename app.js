@@ -23,7 +23,7 @@ function row(i, today, names) {
   return `<tr class="${late ? "is-late" : ""}">
     <td class="job">${esc(i.title)}<small>${prio}${esc(i.brand)} · ${esc(i.type)} · ${esc(i.id)}</small></td>
     <td>${esc(i.client)}</td>
-    <td class="${i.status}">${STATUS[i.status]}</td>
+   <td><span class="pill ${i.status}">${STATUS[i.status]}</span></td>
     <td>${owners}</td>
     <td class="due" title="${fmt(i.due)}">${due}</td>
   </tr>`;
@@ -50,7 +50,7 @@ if (mode === "5x") items = [1, 2, 3, 4, 5].flatMap((n) => work.items.map((i) => 
   const lateBy = {};
   late.forEach((i) => i.owners.forEach((o) => (lateBy[o] = (lateBy[o] || 0) + 1)));
   const who = Object.entries(lateBy).sort((a, b) => b[1] - a[1])
-    .map(([o, n]) => `<span title="${esc(names[o] || o)}">${esc(o)} <b>${n}</b></span>`).join("");
+    .map(([o, n]) => `<span>${esc((names[o] || o).split(" ")[0])} <b>${n}</b></span>`).join("");
 
   $("subtitle").textContent = `${fmt(today)} · ${open.length} open jobs · ${new Set(items.map((i) => i.client)).size} clients`;
   $("client-links").innerHTML = ref.clients.map((c) => `<a class="nav-link" href="#">${esc(c.name || c)}</a>`).join("");

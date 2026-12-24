@@ -75,3 +75,22 @@ h1 { margin: 8px 0 4px; font: 400 44px/1.1 var(--serif); }
   .work td.job { width: 100%; }
   .closed tr:not(.group) { display: none !important; }
 }
+/* Faster to scan */
+.card { border-top: 4px solid var(--rule); }
+.card > span { font-size: 14px; font-weight: 500; }
+.card strong { font-size: 40px; margin: 4px 0; }
+.card:nth-child(1) { border-top-color: var(--overdue); }
+.card:nth-child(2) { border-top-color: var(--accent); }
+.who span { padding: 4px 10px; border: 1px solid var(--rule); border-radius: 14px; }
+
+.pill { display: inline-block; padding: 2px 10px; border: 1px solid var(--rule); border-radius: 12px; white-space: nowrap; }
+.pill.blocked { border-color: var(--overdue); color: var(--overdue); font-weight: 500; }
+.pill.client_review { border-color: var(--accent); color: var(--accent); }
+.prio.urgent { padding: 0 6px; border: 1px solid var(--overdue); border-radius: 4px; text-transform: uppercase; font-size: 11px; }
+
+.group th { font-size: 15px; border-left: 4px solid var(--muted); padding-top: 14px; }
+.late .group th, .blocked .group th { border-left-color: var(--overdue); }
+.today .group th, .review .group th { border-left-color: var(--accent); }
+.group button::before { content: "▾ "; }
+.group button[aria-expanded="false"]::before { content: "▸ "; }
+.due { font-weight: 500; white-space: nowrap; }
